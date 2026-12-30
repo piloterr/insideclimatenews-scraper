@@ -15,7 +15,7 @@ import (
 
 func main() {
 	params := url.Values{}
-	params.Set("query", "https://insideclimatenews.org/news/06122026/plastic-waste-burning-pollution/")
+	params.Set("query", "https://insideclimatenews.org/news/28122026/life-near-americas-deadliest-coal-plant/")
 
 	req, _ := http.NewRequest("GET", "https://api.piloterr.com/v2/insideclimatenews/article?"+params.Encode(), nil)
 	req.Header.Set("x-api-key", os.Getenv("PILOTERR_API_KEY"))

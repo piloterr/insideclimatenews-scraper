@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="Inside Climate News Scraper API by Piloterr – scrape Inside Climate News data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=insideclimatenews-scraper"><img src="images/banner.png" alt="Inside Climate News Scraper API by Piloterr – scrape Inside Climate News data as JSON" width="100%"></a>
 </p>
 
 # Inside Climate News Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=insideclimatenews-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr Inside Climate News Scraper API** lets you extract public data from Inside Climate News as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **Inside Climate News Article API** — Read one Inside Climate News story: headline, byline, timestamps, and paragraphs.
-- **Inside Climate News Search API** — List Inside Climate News stories from the front page or a keyword.
+- **Inside Climate News Article API** — Get an Inside Climate News story from its URL: headline, authors, date, section, image and paragraphs for climate research and monitoring.
+- **Inside Climate News Search API** — List Inside Climate News stories from the front page or a section URL, or filter front-page headlines by keyword: titles, links and images.
 
 Use it for media monitoring, news aggregation, sentiment analysis, market intelligence or grounding LLM answers with fresh articles.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Inside Climate News Article API](#inside-climate-news-article-api) | `/v2/insideclimatenews/article` | 100 | Read one Inside Climate News story |
-| [Inside Climate News Search API](#inside-climate-news-search-api) | `/v2/insideclimatenews/search` | 100 | List Inside Climate News stories from the front page or a keyword. |
+| [Inside Climate News Article API](#inside-climate-news-article-api) | `/v2/insideclimatenews/article` | 100 | Get an Inside Climate News story from its URL |
+| [Inside Climate News Search API](#inside-climate-news-search-api) | `/v2/insideclimatenews/search` | 100 | List Inside Climate News stories from the front page or a section URL, or filter front-page headlines by keyword |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for media monitoring, news aggregation, sentiment analysis, market intell
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=insideclimatenews-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## Inside Climate News Article API
 
-Read one Inside Climate News story: headline, byline, timestamps, and paragraphs.
+Get an Inside Climate News story from its URL: headline, authors, date, section, image and paragraphs for climate research and monitoring.
 
 `GET | POST https://api.piloterr.com/v2/insideclimatenews/article` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,7 +55,7 @@ Read one Inside Climate News story: headline, byline, timestamps, and paragraphs
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | Inside Climate News article URL. |
+| `query` | string | ✅ | URL of an article on insideclimatenews.org, or its path starting with a slash. |
 
 ### Python example
 
@@ -68,7 +68,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/insideclimatenews/article",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://insideclimatenews.org/news/06122026/plastic-waste-burning-pollution/",
+        "query": "https://insideclimatenews.org/news/28122026/life-near-americas-deadliest-coal-plant/",
     },
     timeout=120,
 )
@@ -86,12 +86,14 @@ type InsideClimateNewsArticle = {
   title?: string;
   authors?: string[];
   section?: string;
+  image_url?: string;
   paragraphs?: string[];
+  description?: string;
   published_at?: string;
 };
 
 const params = new URLSearchParams({
-  "query": "https://insideclimatenews.org/news/06122026/plastic-waste-burning-pollution/",
+  "query": "https://insideclimatenews.org/news/28122026/life-near-americas-deadliest-coal-plant/",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/insideclimatenews/article?${params}`, {
@@ -112,7 +114,7 @@ POST https://api.piloterr.com/v2/insideclimatenews/article
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://insideclimatenews.org/news/06122026/plastic-waste-burning-pollution/"}
+{"query": "https://insideclimatenews.org/news/28122026/life-near-americas-deadliest-coal-plant/"}
 ```
 </details>
 
@@ -122,17 +124,19 @@ Example response from the API reference, abridged — real values depend on the 
 
 ```json
 {
-  "url": "https://insideclimatenews.org/news/06122026/plastic-waste-burning-pollution/",
-  "title": "The Toxic Toll of Burning Plastic Waste",
+  "url": "https://insideclimatenews.org/news/28122026/life-near-americas-deadliest-coal-plant/",
+  "title": "Life Near America’s Deadliest Coal Plant",
   "authors": [
     "example"
   ],
-  "section": "Justice & Health",
+  "section": "Fossil Fuels",
+  "image_url": "https://insideclimatenews.org/wp-content/uploads/2026/12/labadie-6662c.jpg",
   "paragraphs": [
-    "This story was supported by the Pulitzer Center.",
-    "Lisa Thompson was studying the hazards of cooking on open wood fires in Guatemala’s highlands about a decade ago when a chance sighting l…"
+    "Unprotected: Ninth in a series about the Trump administration’s dismantling of environmental safeguards—and the consequences for public h…",
+    "ST. LOUIS—When 8-year-old Ava Cole woke up the morning of Oct. 28, it felt like a monster was gripping her chest."
   ],
-  "published_at": "2026-12-06T10:00:00+00:00"
+  "description": "A coal plant in Missouri that spews dangerous air pollution delays retiring two units as the Trump administration attacks safeguards for …",
+  "published_at": "2026-12-28T12:40:00+00:00"
 }
 ```
 
@@ -140,16 +144,18 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string |  |
-| `title` | string |  |
-| `authors` | string[] |  |
-| `section` | string |  |
-| `paragraphs` | string[] |  |
-| `published_at` | string |  |
+| `url` | string | Canonical URL of the article. |
+| `title` | string | Headline of the article. |
+| `authors` | string[] | Names credited on the article. |
+| `section` | string | Section the article is filed under. |
+| `image_url` | string | Main image of the article. |
+| `paragraphs` | string[] | Body text, one string per paragraph. |
+| `description` | string | Summary published with the article. |
+| `published_at` | string | Publication date and time, ISO 8601. |
 
 ## Inside Climate News Search API
 
-List Inside Climate News stories from the front page or a keyword.
+List Inside Climate News stories from the front page or a section URL, or filter front-page headlines by keyword: titles, links and images.
 
 `GET | POST https://api.piloterr.com/v2/insideclimatenews/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -157,8 +163,8 @@ List Inside Climate News stories from the front page or a keyword.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | — | Keyword, a Inside Climate News URL, or empty for the front page. |
-| `page` | number | — | Page number. Starts at 1. |
+| `query` | string | — | Empty for the front page, a keyword matched against front-page headlines, or a URL of a list page on insideclimatenews.org. |
+| `page` | number | — | Page of the list, 20 stories per page. Starts at 1. |
 
 ### Python example
 
@@ -171,7 +177,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/insideclimatenews/search",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://insideclimatenews.org",
+        "query": "https://insideclimatenews.org/category/fossil-fuels/",
     },
     timeout=120,
 )
@@ -199,7 +205,7 @@ type InsideClimateNewsSearch = {
 };
 
 const params = new URLSearchParams({
-  "query": "https://insideclimatenews.org",
+  "query": "https://insideclimatenews.org/category/fossil-fuels/",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/insideclimatenews/search?${params}`, {
@@ -220,7 +226,7 @@ POST https://api.piloterr.com/v2/insideclimatenews/search
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://insideclimatenews.org"}
+{"query": "https://insideclimatenews.org/category/fossil-fuels/"}
 ```
 </details>
 
@@ -232,8 +238,13 @@ Example response from the API reference, abridged — real values depend on the 
 {
   "results": [
     {
-      "url": "https://insideclimatenews.org/news/06122026/plastic-waste-burning-pollution/",
-      "title": "The Toxic Toll of Burning Plastic Waste"
+      "url": "https://insideclimatenews.org/news/23122026/2026-year-in-climate/",
+      "title": "The Year in Climate: The Planet Kept Warming. The UN Stalled. Voters Revolted."
+    },
+    {
+      "url": "https://insideclimatenews.org/news/28122026/life-near-americas-deadliest-coal-plant/",
+      "title": "Life Near America’s Deadliest Coal Plant",
+      "image_url": "https://insideclimatenews.org/wp-content/uploads/2026/12/labadie-6662c-900x600.jpg"
     }
   ],
   "pagination": {
@@ -241,7 +252,7 @@ Example response from the API reference, abridged — real values depend on the 
     "page": 1,
     "per_page": 20,
     "total_pages": 2,
-    "total_results": 29
+    "total_results": 35
   }
 }
 ```
@@ -250,10 +261,10 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Stories, each with title, url and, when the page gives one, image_url. |
 | `results[].url` | string |  |
 | `results[].title` | string |  |
-| `pagination` | object |  |
+| `pagination` | object | page, per_page, total_results and total_pages of the list read; next is null. |
 | `pagination.next` | null |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -287,7 +298,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — Inside Climate News plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — Inside Climate News plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=insideclimatenews-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -303,11 +314,11 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/insideclimatenews/article` **100**, `/v2/insideclimatenews/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/insideclimatenews/article` **100**, `/v2/insideclimatenews/search` **100**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=insideclimatenews-scraper) for plans.
 
 ### What data does the Inside Climate News API return?
 
-Each endpoint returns structured JSON: **Inside Climate News Article** — `url`, `title`, `authors`, `section`, `paragraphs`, `published_at`; **Inside Climate News Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
+Each endpoint returns structured JSON: **Inside Climate News Article** — `url`, `title`, `authors`, `section`, `image_url`, `paragraphs`; **Inside Climate News Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
 
 ### How do I paginate Inside Climate News results?
 
@@ -346,20 +357,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=insideclimatenews-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=insideclimatenews-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=insideclimatenews-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=insideclimatenews-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>Inside Climate News is a trademark of its respective owner. This repository is not affiliated with or endorsed by Inside Climate News. Examples are released under the MIT license.</sub>

@@ -10,7 +10,7 @@ using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(120) };
 http.DefaultRequestHeaders.Add("x-api-key", apiKey);
 
 var query =
-    "query=" + Uri.EscapeDataString("https://insideclimatenews.org/news/06122026/plastic-waste-burning-pollution/");
+    "query=" + Uri.EscapeDataString("https://insideclimatenews.org/news/28122026/life-near-americas-deadliest-coal-plant/");
 
 var response = await http.GetAsync("https://api.piloterr.com/v2/insideclimatenews/article?" + query);
 var body = await response.Content.ReadAsStringAsync();

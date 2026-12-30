@@ -14,7 +14,7 @@ public class ArticleExample {
     }
 
     public static void main(String[] args) throws Exception {
-        String query = "query=" + enc("https://insideclimatenews.org/news/06122026/plastic-waste-burning-pollution/");
+        String query = "query=" + enc("https://insideclimatenews.org/news/28122026/life-near-americas-deadliest-coal-plant/");
 
         HttpRequest request = HttpRequest.newBuilder()
             .uri(URI.create("https://api.piloterr.com/v2/insideclimatenews/article?" + query))

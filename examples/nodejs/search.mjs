@@ -2,7 +2,7 @@
 // Usage: PILOTERR_API_KEY=your-key node search.mjs
 
 const params = new URLSearchParams({
-  "query": "https://insideclimatenews.org",
+  "query": "https://insideclimatenews.org/category/fossil-fuels/",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/insideclimatenews/search?${params}`, {

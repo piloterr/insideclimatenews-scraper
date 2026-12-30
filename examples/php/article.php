@@ -3,7 +3,7 @@
 // Usage: PILOTERR_API_KEY=your-key php article.php
 
 $params = http_build_query([
-    'query' => 'https://insideclimatenews.org/news/06122026/plastic-waste-burning-pollution/',
+    'query' => 'https://insideclimatenews.org/news/28122026/life-near-americas-deadliest-coal-plant/',
 ]);
 
 $ch = curl_init('https://api.piloterr.com/v2/insideclimatenews/article?' . $params);
